@@ -22,9 +22,34 @@ export const Colors = {
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
   },
+  lightCustom: {
+    background: '#eefaf8',
+    backgroundAlt: '#d8f5f0',
+    text: '#092738',
+    textSecondary: '#3b6872',
+    backgroundElement: '#F0F0F3',
+    backgroundSelected: '#E0E1E6',
+    primary: '#2fc8c4',
+    primarySecondary: '#0aa6a2',
+    buttonActiveBg: '#2fc8c424',
+    buttonActiveBorder: '#2fc8c485',
+  },
+  darkCustom: {
+    background: '#0b1412',
+    backgroundAlt: '#10241f',
+    backgroundElement: '#212225',
+    backgroundSelected: '#2E3135',
+    text: '#eefaf4',
+    textSecondary: '#9dc3b8',
+    primary: '#42d9c8',
+    primarySecondary: '#78ead9',
+    buttonActiveBg: '#2fc8c424',
+    buttonActiveBorder: '#2fc8c485',
+  },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark & keyof typeof Colors.lightCustom
+& keyof typeof Colors.darkCustom;
 
 export const Fonts = Platform.select({
   ios: {
@@ -58,6 +83,7 @@ export const Spacing = {
   three: 16,
   four: 24,
   five: 32,
+  fiveHalf: 48,
   six: 64,
 } as const;
 
