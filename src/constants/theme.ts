@@ -57,6 +57,20 @@ export const Colors = {
 export type ThemeColor = keyof typeof Colors.light
 & keyof typeof Colors.dark;
 
+export function applyOpacity(color: string, alpha: number, percent: boolean = false) {
+  if (!percent) return `${color}${alpha}`;
+
+  // Ограничиваем диапазон от 0 до 100
+  const clamped = Math.max(0, Math.min(100, alpha));
+  
+  // Переводим в диапазон 0-255 и округляем
+  const value = Math.round(clamped * 2.55);
+  
+  // Конвертируем в HEX и добавляем ведущий ноль, если нужно
+  const alphaHex = value.toString(16).toUpperCase().padStart(2, '0');
+  return `${color}${alphaHex}`;
+}
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */

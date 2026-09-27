@@ -1,8 +1,8 @@
-import { TextInputAndroidProps, TextInputIOSProps } from "react-native"
+import type { TextInputAndroidProps, TextInputIOSProps } from "react-native"
 
-type FieldProps = {
+export type FieldProps = {
   label: string
 }
 
-type TypedFieldProps = FieldProps &
+export type TypedFieldProps = FieldProps &
   Omit<TextInputAndroidProps | TextInputIOSProps, 'type'>

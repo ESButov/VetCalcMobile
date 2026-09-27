@@ -1,113 +1,104 @@
 import { AppIcon, type AppIconName } from "@/components/icons/app-icons";
-import { Colors, Spacing } from "@/constants/theme";
+import { AppScreenShell, BOTTOM_TAB_BAR_HEIGHT } from "@/components/layout/app-screen-shell";
+import { applyOpacity, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { TAB_ROUTES } from "@/navigation/app-routes";
 import { TabList, Tabs, TabSlot, TabTrigger, TabTriggerSlotProps } from "expo-router/ui";
-import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, useColorScheme } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 
 export default function UIAppTabs() {
+  const insets = useSafeAreaInsets();
+  const colors = useTheme();
+
   return (
-    <Tabs>
-      <TabSlot />
-      <TabList style={styles.gridContainer}>
-        <TabTrigger name="references" href="/references" asChild>
-          <UITabButton icon="reference">Ref</UITabButton>
-        </TabTrigger>
-        <TabTrigger name="calculators-home" href="/" asChild>
-          <UITabButton icon="calculators">Home</UITabButton>
-        </TabTrigger>
-        <TabTrigger name="cpr" href="/cpr-guide" asChild>
-          <UITabButton icon="cpr">CPR</UITabButton>
-        </TabTrigger>
-        <TabTrigger name="notes" href="/explore" asChild>
-          <UITabButton icon="notes">Notes</UITabButton>
-        </TabTrigger>
-        <TabTrigger name="favorites" href="/favorites" asChild>
-          <UITabButton icon="favorites">Fav</UITabButton>
-        </TabTrigger>
-        <TabTrigger name="settings" href="/settings" asChild>
-          <UITabButton icon="settings">Sett</UITabButton>
-        </TabTrigger>
+    <Tabs style={[styles.root, { backgroundColor: colors.screen }]}>
+      <AppScreenShell>
+        <TabSlot style={styles.tabSlot} />
+      </AppScreenShell>
+
+      <TabList
+        style={[
+          styles.gridContainer,
+          {
+            borderTopColor: colors.divider,
+            bottom: insets.bottom + Spacing.three,
+          },
+        ]}>
+        {TAB_ROUTES.map((route) => (
+          <TabTrigger key={route.id} name={route.id} href={route.href} asChild>
+            <UITabButton icon={route.icon} label={route.title} />
+          </TabTrigger>
+        ))}
       </TabList>
     </Tabs>
   )
 }
 
-const icons = {
-  reference: 'referenceBook',
-  calculators: 'calculators',
-  notes: 'notes',
-  favorites: 'favorites',
-  settings: 'settings',
-  cpr: 'cprAssistant'
-} as const satisfies Record<string, AppIconName>;
-
-function UITabButton({ children, isFocused, icon, ...props}: TabTriggerSlotProps & { icon?: keyof typeof icons }) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : 'dark'];
-
-  const active = useMemo(() => ({
-    backgroundColor: colors.cardBackgroundHover,
-    borderColor: colors.focusRing,
-    color: colors.text,
-  }), [scheme])
+function UITabButton({
+  isFocused,
+  icon,
+  label,
+  ...props
+}: TabTriggerSlotProps & { icon: AppIconName; label: string }) {
+  const colors = useTheme();
 
   return (
-    <Pressable {...props} style={{...styles.navButton, ...(isFocused && active), }}>
-      {icon && (
-        <AppIcon
-          name={icons[icon]}
-          size={Spacing.four}
-          color={isFocused ? colors.accentStrong : colors.textMuted}
-        />
-      )}
-      {!icon && <Text style={{color: isFocused ? colors.accentStrong : colors.textMuted}}>{children}</Text>}
+    <Pressable
+      {...props}
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.navButton,
+        isFocused && {
+          backgroundColor: applyOpacity(colors.accent, 24),
+          borderColor: colors.focusRing,
+        },
+        pressed && styles.pressed,
+      ]}>
+      <AppIcon
+        name={icon}
+        size={Spacing.four}
+        color={isFocused ? colors.accentStrong : colors.textMuted}
+      />
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
-  button: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  panel: {
-    position: 'absolute',
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'space-around',
-    padding: Spacing.three,
-    bottom: Spacing.three,
-    gap: Spacing.one,
-  },
-  navButton: {
-    minWidth: 0,
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    borderRadius: Spacing.three,
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.half,
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.one,
-    display: 'flex',
+  root: {
     flex: 1,
   },
-
+  tabSlot: {
+    flex: 1,
+  },
   gridContainer: {
     borderTopWidth: 1,
-    borderTopColor: '#aee5d62e',
     flexDirection: 'row',
     gap: Spacing.one,
+    height: BOTTOM_TAB_BAR_HEIGHT,
+    left: Spacing.three,
+    paddingHorizontal: Spacing.one,
     paddingTop: Spacing.two,
     position: 'absolute',
-    bottom: Spacing.five,
+    right: Spacing.three,
   },
-  gridItem: {
+  navButton: {
+    alignItems: 'center',
+    borderColor: 'transparent',
+    borderRadius: Spacing.three,
+    borderWidth: 1,
+    display: 'flex',
     flex: 1,
+    flexDirection: 'column',
+    gap: Spacing.half,
+    justifyContent: 'center',
+    minHeight: 48,
     minWidth: 0,
+    paddingHorizontal: Spacing.one,
+    paddingVertical: Spacing.one,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 })
