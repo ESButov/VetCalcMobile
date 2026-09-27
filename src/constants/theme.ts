@@ -9,47 +9,53 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    shell: '#101820', // --app-home-shell
+    screen: '#eefaf8', // --app-home-screen
+    screenTop: '#d8f5f0', // --app-home-screen-top
+    text: '#092738', // --app-home-text
+    textMuted: '#3b6872', // --app-home-text-muted
+    cardBackground: '#ffffffc2', // --app-home-card
+    cardSoftBackground: '#ffffffa8', // --app-home-card-soft
+    cardInnerBackground: '#ffffff99', // --app-home-card-inner
+    cardBorder: '#74ccc76b', // --app-home-card-border
+    cardBackgroundHover: '#ffffffeb', // --app-home-card-hover
+    fieldBackground: '#ffffffdb', // --app-home-field-bg
+    popupBackground: '#f8ffff', // --app-home-popup-bg
+    dangerBackground: '#fff5f2d1', // --app-home-danger-bg
+    dangerText: '#a53d2d', // --app-home-danger-text
+    successBackground: '#ddfaf3eb', // --app-home-success-bg
+    successText: '#08645f', // --app-home-success-text
+    divider: '#09273829', // --app-home-divider
+    focusRing: '#2fc8c447', // --app-home-focus-ring
+    accent: '#2fc8c4', // --app-home-accent
+    accentStrong: '#0aa6a2', // --app-home-accent-strong
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-  lightCustom: {
-    background: '#eefaf8',
-    backgroundAlt: '#d8f5f0',
-    text: '#092738',
-    textSecondary: '#3b6872',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    primary: '#2fc8c4',
-    primarySecondary: '#0aa6a2',
-    buttonActiveBg: '#2fc8c424',
-    buttonActiveBorder: '#2fc8c485',
-  },
-  darkCustom: {
-    background: '#0b1412',
-    backgroundAlt: '#10241f',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    text: '#eefaf4',
-    textSecondary: '#9dc3b8',
-    primary: '#42d9c8',
-    primarySecondary: '#78ead9',
-    buttonActiveBg: '#2fc8c424',
-    buttonActiveBorder: '#2fc8c485',
+    shell: '#050807', // --app-home-shell
+    screen: '#0b1412', // --app-home-screen
+    screenTop: '#10241f', // --app-home-screen-top
+    text: '#eefaf4', // --app-home-text
+    textMuted: '#9dc3b8', // --app-home-text-muted
+    cardBackground: '#142621e6', // --app-home-card
+    cardSoftBackground: '#10201cd1', // --app-home-card-soft
+    cardInnerBackground: '#182e27c7', // --app-home-card-inner
+    cardBorder: '#5be5ca4d', // --app-home-card-border
+    cardBackgroundHover: '#1c372ff0', // --app-home-card-hover
+    fieldBackground: '#071210d1', // --app-home-field-bg
+    popupBackground: '#13231f', // --app-home-popup-bg
+    dangerBackground: '#4a201ff0', // --app-home-danger-bg
+    dangerText: '#ffb7aa', // --app-home-danger-text
+    successBackground: '#194d3dd6', // --app-home-success-bg
+    successText: '#9CF0CF', // --app-home-success-text
+    divider: '#aee5d62e', // --app-home-divider
+    focusRing: '#5be5ca47', // --app-home-focus-ring
+    accent: '#42d9c8', // --app-home-accent
+    accentStrong: '#78ead9', // --app-home-accent-strong
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark & keyof typeof Colors.lightCustom
-& keyof typeof Colors.darkCustom;
+export type ThemeColor = keyof typeof Colors.light
+& keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {

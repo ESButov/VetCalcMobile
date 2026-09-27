@@ -44,11 +44,11 @@ const icons = {
 
 function UITabButton({ children, isFocused, icon, ...props}: TabTriggerSlotProps & { icon?: keyof typeof icons }) {
   const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'lightCustom' : 'darkCustom'];
+  const colors = Colors[scheme === 'unspecified' ? 'light' : 'dark'];
 
   const active = useMemo(() => ({
-    backgroundColor: colors.buttonActiveBg,
-    borderColor: colors.buttonActiveBorder,
+    backgroundColor: colors.cardBackgroundHover,
+    borderColor: colors.focusRing,
     color: colors.text,
   }), [scheme])
 
@@ -58,10 +58,10 @@ function UITabButton({ children, isFocused, icon, ...props}: TabTriggerSlotProps
         <AppIcon
           name={icons[icon]}
           size={Spacing.four}
-          color={isFocused ? colors.primarySecondary : colors.textSecondary}
+          color={isFocused ? colors.accentStrong : colors.textMuted}
         />
       )}
-      {!icon && <Text style={{color: isFocused ? colors.primary : colors.text}}>{children}</Text>}
+      {!icon && <Text style={{color: isFocused ? colors.accentStrong : colors.textMuted}}>{children}</Text>}
     </Pressable>
   )
 }
