@@ -11,7 +11,11 @@ test('normal phones fit two 44-point control rails without covering the timer', 
 });
 
 test('narrow screens and large text stack the controls below the ring', () => {
-  for (const [width, fontScale] of [[264, 1], [330, 1.5], [500, 2]]) {
+  for (const [width, fontScale] of [
+    [264, 1],
+    [330, 1.5],
+    [500, 2],
+  ]) {
     const design = dashboardLayout(width, fontScale);
     assert.equal(design.stacked, true);
     assert.ok(design.ringSize <= width);

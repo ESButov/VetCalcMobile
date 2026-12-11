@@ -1,26 +1,19 @@
 import { useMemo, useState, type PropsWithChildren } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 
+import { CprDashboard, type Quality } from './cpr-dashboard';
 import { appendTap, parseDecimal, tapRate } from './domain/inputs';
 import { calculateClrDrugs, clrSpeciesLabels } from './domain/legacy-drugs';
-import type { EventKind } from './domain/session';
+import type { EventKind, SessionEvent } from './domain/session';
 import { useCprSession } from './use-cpr-session';
 
 type Palette = typeof Colors.lightCustom | typeof Colors.darkCustom;
 type Species = 'cat' | 'dog';
-type Quality = 'compressions' | 'breathing';
 
 const rhythmLabels = [
   'Асистолия',
@@ -133,7 +126,7 @@ export default function CprScreen() {
   const [massInput, setMassInput] = useState('');
   const [gasInput, setGasInput] = useState('');
   const [customDrug, setCustomDrug] = useState('');
-  const [quality, setQuality] = useState<Quality>('compressions');
+  const [quality, setQuality] = useState<Quality>();
   const [taps, setTaps] = useState<readonly number[]>([]);
   const [showProtocol, setShowProtocol] = useState(false);
 
@@ -143,15 +136,7 @@ export default function CprScreen() {
   const drugs = useMemo(() => calculateClrDrugs(species, weight), [species, weight]);
   const frequency = tapRate(taps);
   const running = session.status === 'active';
-  const displayState = running
-    ? 'Таймер активен'
-    : session.status === 'idle'
-      ? 'Таймер не запущен'
-      : session.pauseReason === 'interruption'
-        ? 'Сессия на паузе после прерывания. Продолжи вручную.'
-        : 'Таймер на паузе';
   const recentEvents = session.events.slice(-12).reverse();
-  const records = showProtocol ? session.events : recentEvents;
   const text = { color: colors.text };
   const muted = { color: colors.textSecondary };
 
@@ -170,48 +155,40 @@ export default function CprScreen() {
           <Text style={muted}>Для проверки работы приложения. Не для клинического применения.</Text>
         </View>
 
-        <Card title="Таймер" colors={colors}>
-          <Text accessibilityLiveRegion="polite" style={muted}>
-            {displayState}
-          </Text>
-          <Text style={[styles.timer, text]} testID="cpr-countdown">
-            {clockText(view.remainingSeconds)}
-          </Text>
-          <Text style={[styles.phaseLabel, text]}>
-            Цикл {view.cycle} · {view.phase === 'compressions' ? 'Компрессии' : 'Проверка пульса'}
-          </Text>
-          <View style={styles.row}>
-            <Action
-              colors={colors}
-              active={true}
-              onPress={() => send({ type: running ? 'pause' : 'start' })}
-            >
-              {running ? 'Пауза' : session.status === 'paused' ? 'Продолжить' : 'Старт'}
-            </Action>
-            <Action colors={colors} onPress={() => send({ type: 'reset' })}>
-              Сбросить таймер
-            </Action>
-          </View>
-        </Card>
+        <CprDashboard
+          colors={colors}
+          session={session}
+          view={view}
+          settings={settings}
+          toggleCue={toggleCue}
+          onToggleTimer={() => send({ type: running ? 'pause' : 'start' })}
+          onReset={() => send({ type: 'reset' })}
+          eventCount={session.events.length}
+          quality={quality}
+          onToggleQuality={(mode) => {
+            setQuality((old) => (old === mode ? undefined : mode));
+            setTaps([]);
+          }}
+          frequency={frequency}
+          onTap={() => {
+            if (quality === undefined) return;
+            const now = performance.now();
+            setTaps((old) => appendTap(old, now, quality === 'compressions' ? 6000 : 36000));
+          }}
+          showProtocol={showProtocol}
+          onToggleProtocol={() => setShowProtocol((old) => !old)}
+        />
 
-        <Card title="Звуковые подсказки" colors={colors}>
-          {(
-            [
-              ['rhythm', 'Метроном'],
-              ['breath', 'Дыхательные подсказки'],
-              ['voice', 'Голосовые подсказки'],
-            ] as const
-          ).map(([key, label]) => (
-            <View key={key} style={styles.switchRow}>
-              <Text style={[styles.switchLabel, text]}>{label}</Text>
-              <Switch
-                accessibilityLabel={label}
-                value={settings[key]}
-                onValueChange={() => toggleCue(key)}
-              />
-            </View>
-          ))}
-        </Card>
+        {showProtocol && (
+          <Card title="Локальный протокол" colors={colors}>
+            <Text style={muted}>
+              {clrSpeciesLabels[species]} ·{' '}
+              {weight === undefined ? 'масса не указана' : `${weight} кг`} · данные никуда не
+              отправляются.
+            </Text>
+            <EventRows records={session.events} colors={colors} />
+          </Card>
+        )}
 
         <Card title="Пациент" colors={colors}>
           <View style={styles.row}>
@@ -237,42 +214,6 @@ export default function CprScreen() {
           {massInput !== '' && weight === undefined ? (
             <Text style={muted}>Укажи положительное число.</Text>
           ) : null}
-        </Card>
-
-        <Card title="Измерение частоты нажатиями" colors={colors}>
-          <View style={styles.row}>
-            {(
-              [
-                ['compressions', 'Компрессии'],
-                ['breathing', 'Дыхание'],
-              ] as const
-            ).map(([value, label]) => (
-              <Action
-                key={value}
-                colors={colors}
-                active={value === quality}
-                selected={value === quality}
-                onPress={() => {
-                  setQuality(value);
-                  setTaps([]);
-                }}
-              >
-                {label}
-              </Action>
-            ))}
-          </View>
-          <Text style={text}>
-            {frequency === undefined ? 'Ожидание нажатий' : `Частота: ${frequency} в минуту`}
-          </Text>
-          <Action
-            colors={colors}
-            onPress={() => {
-              const time = performance.now();
-              setTaps((old) => appendTap(old, time, quality === 'compressions' ? 6000 : 36000));
-            }}
-          >
-            Отметить нажатие
-          </Action>
         </Card>
 
         <Card title="Ритм" colors={colors}>
@@ -375,35 +316,29 @@ export default function CprScreen() {
           </Action>
         </Card>
 
-        <Card title={showProtocol ? 'Локальный протокол' : 'Журнал событий'} colors={colors}>
-          <Action colors={colors} onPress={() => setShowProtocol((old) => !old)}>
-            {showProtocol ? 'Назад к журналу' : 'Показать локальный протокол'}
-          </Action>
-          {showProtocol ? (
-            <Text style={muted}>
-              {clrSpeciesLabels[species]} ·{' '}
-              {weight === undefined ? 'масса не указана' : `${weight} кг`} · данные никуда не
-              отправляются.
-            </Text>
-          ) : null}
-          {records.length === 0 ? <Text style={muted}>Записей пока нет.</Text> : null}
-          {records.map((event) => (
-            <View
-              key={event.id}
-              style={[styles.listItem, { borderColor: colors.buttonActiveBorder }]}
-            >
-              <Text style={muted}>
-                {clockText(Math.floor(event.elapsedMs / 1000))} · цикл {event.cycle} ·{' '}
-                {new Date(event.wallTime).toLocaleTimeString('ru-RU')}
-              </Text>
-              <Text style={[styles.itemTitle, text]}>{event.label ?? eventLabels[event.kind]}</Text>
-              {event.detail ? <Text style={text}>{event.detail}</Text> : null}
-            </View>
-          ))}
+        <Card title="Журнал событий" colors={colors}>
+          <EventRows records={recentEvents} colors={colors} />
         </Card>
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function EventRows({ records, colors }: { records: readonly SessionEvent[]; colors: Palette }) {
+  if (records.length === 0)
+    return <Text style={{ color: colors.textSecondary }}>Записей пока нет.</Text>;
+  return records.map((event) => (
+    <View key={event.id} style={[styles.listItem, { borderColor: colors.buttonActiveBorder }]}>
+      <Text style={{ color: colors.textSecondary }}>
+        {clockText(Math.floor(event.elapsedMs / 1000))} · цикл {event.cycle} ·{' '}
+        {new Date(event.wallTime).toLocaleTimeString('ru-RU')}
+      </Text>
+      <Text style={[styles.itemTitle, { color: colors.text }]}>
+        {event.label ?? eventLabels[event.kind]}
+      </Text>
+      {event.detail ? <Text style={{ color: colors.text }}>{event.detail}</Text> : null}
+    </View>
+  ));
 }
 
 const styles = StyleSheet.create({
@@ -421,8 +356,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 29, fontWeight: '700' },
   heading: { fontSize: 19, fontWeight: '700' },
   card: { padding: Spacing.three, gap: Spacing.two, borderRadius: Spacing.three },
-  timer: { fontSize: 60, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  phaseLabel: { fontSize: 16, fontWeight: '600' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   button: {
     minHeight: 47,
@@ -441,14 +374,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     fontSize: 16,
   },
-  switchRow: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
-  switchLabel: { flex: 1 },
   itemTitle: { fontWeight: '700' },
   listItem: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.two, gap: Spacing.one },
 });

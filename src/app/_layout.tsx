@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import AppTabs from '@/components/custom/app-tabs-custom';
 
