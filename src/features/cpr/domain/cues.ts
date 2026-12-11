@@ -11,7 +11,9 @@ export function planCues(previous: Position, next: Position, enabled: CueSetting
     return [];
   }
   if (next.phase === 'pulse-check') {
-    return previous.phase === next.phase || !enabled.voice ? [] : ['pulse-check'];
+    return !enabled.voice || (previous.phase === next.phase && previous.cycle === next.cycle)
+      ? []
+      : ['pulse-check'];
   }
 
   const newCycle = previous.cycle !== next.cycle || previous.phase !== next.phase;

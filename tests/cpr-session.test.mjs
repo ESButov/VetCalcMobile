@@ -83,3 +83,11 @@ test('locale input and tap measurement are pure and reject invalid values', () =
   assert.equal(tapRate([1000, 1000]), undefined);
   assert.equal(tapRate([1000, 1500, 2000]), 120);
 });
+
+test('after skipped cycles, pulse check emits only the cue for the currently visible cycle', () => {
+  const prior = { phase: 'pulse-check', cycle: 1, elapsedMs: 120000 };
+  const current = { phase: 'pulse-check', cycle: 4, elapsedMs: 510002 };
+  assert.deepEqual(planCues(prior, current, { rhythm: true, breath: true, voice: true }), [
+    'pulse-check',
+  ]);
+});
