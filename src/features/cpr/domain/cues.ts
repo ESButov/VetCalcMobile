@@ -7,7 +7,11 @@ export type CueSettings = { rhythm: boolean; breath: boolean; voice: boolean };
 type Position = { elapsedMs: number; phase: CprPhase; cycle: number; phaseElapsedMs?: number };
 
 export function planCues(previous: Position, next: Position, enabled: CueSettings): Cue[] {
-  if (previous.phase === next.phase && previous.cycle === next.cycle && previous.elapsedMs === next.elapsedMs) {
+  if (
+    previous.phase === next.phase &&
+    previous.cycle === next.cycle &&
+    previous.elapsedMs === next.elapsedMs
+  ) {
     return [];
   }
   if (next.phase === 'pulse-check') {

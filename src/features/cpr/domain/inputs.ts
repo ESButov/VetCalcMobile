@@ -14,6 +14,7 @@ export function appendTap(previous: readonly number[], now: number, windowMs: nu
 export function tapRate(taps: readonly number[]) {
   const first = taps[0];
   const last = taps.at(-1);
-  if (first === undefined || last === undefined || last <= first || taps.length < 2) return undefined;
+  if (first === undefined || last === undefined || last <= first || taps.length < 2)
+    return undefined;
   return Math.round((60_000 * (taps.length - 1)) / (last - first));
 }

@@ -42,3 +42,6 @@ example
 /ios
 /android
 /devDocs
+
+# Local output from Expo native export
+dist-native/

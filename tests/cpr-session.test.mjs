@@ -4,9 +4,13 @@ import { createSession, selectSession, transition } from '../src/features/cpr/do
 import { planCues } from '../src/features/cpr/domain/cues.ts';
 import { parseDecimal, tapRate } from '../src/features/cpr/domain/inputs.ts';
 
-const act = (session, type, now, extra = {}) => transition(session, {
-  type, now, wallTime: 10_000 - now, ...extra,
-});
+const act = (session, type, now, extra = {}) =>
+  transition(session, {
+    type,
+    now,
+    wallTime: 10_000 - now,
+    ...extra,
+  });
 
 test('monotonic countdown skips delayed ticks; explicit pause and resume preserve elapsed time', () => {
   const started = act(createSession(), 'start', 100);
@@ -45,7 +49,11 @@ test('shock recording cannot implicitly start an inactive session; a running ses
   const running = act(idle, 'start', 0);
   const next = act(running, 'shock', 30000);
   assert.deepEqual(selectSession(next, 30000), {
-    elapsedMs: 30000, remainingSeconds: 120, cycle: 2, phase: 'compressions', phaseElapsedMs: 0,
+    elapsedMs: 30000,
+    remainingSeconds: 120,
+    cycle: 2,
+    phase: 'compressions',
+    phaseElapsedMs: 0,
   });
   assert.equal(next.events.at(-1)?.cycle, 1);
 });
@@ -55,7 +63,10 @@ test('reset preserves journal order and stable event IDs even when elapsed and w
   const withLog = act(first, 'record', 42_000, { label: 'Заметка', detail: 'Первая' });
   const reset = act(withLog, 'reset', 42_000);
   const last = act(reset, 'record', 43_000, { label: 'Заметка', detail: 'Вторая' });
-  assert.deepEqual(last.events.map(e => e.id), [1, 2, 3, 4]);
+  assert.deepEqual(
+    last.events.map((e) => e.id),
+    [1, 2, 3, 4],
+  );
   assert.equal(last.events[1]?.elapsedMs, 42_000);
   assert.equal(last.events[3]?.elapsedMs, 0);
   assert.equal(selectSession(reset, 44_000).elapsedMs, 0);
@@ -67,10 +78,12 @@ test('cues use the current phase only and never replay accumulated background ti
   const prefs = { rhythm: true, breath: true, voice: true };
   const output = planCues(before, after, prefs);
   assert.ok(output.length <= 3);
-  assert.equal(output.filter(x => x === 'rhythm').length, 1);
-  assert.equal(output.filter(x => x === 'breath').length, 1);
+  assert.equal(output.filter((x) => x === 'rhythm').length, 1);
+  assert.equal(output.filter((x) => x === 'breath').length, 1);
   assert.deepEqual(planCues(after, after, prefs), []);
-  assert.deepEqual(planCues(after, { ...after, phase: 'pulse-check', elapsedMs: 381000 }, prefs), ['pulse-check']);
+  assert.deepEqual(planCues(after, { ...after, phase: 'pulse-check', elapsedMs: 381000 }, prefs), [
+    'pulse-check',
+  ]);
 });
 
 test('locale input and tap measurement are pure and reject invalid values', () => {
